@@ -1,88 +1,119 @@
-import { useEffect, useState } from "react";
-import Navbar from "react-bootstrap/Navbar";
-import Nav from "react-bootstrap/Nav";
-import Container from "react-bootstrap/Container";
-import { Link } from "react-router-dom";
+"use client";
 
-import logo from "../assets/logo.png";
-
-import { CgFileDocument } from "react-icons/cg";
+import { useEffect, useRef, useState } from "react";
 import {
   AiOutlineHome,
-  AiOutlineFundProjectionScreen,
   AiOutlineUser,
+  AiOutlineFundProjectionScreen,
+  AiOutlineMail,
 } from "react-icons/ai";
+import { BsBriefcase } from "react-icons/bs";
+import { CgFileDocument } from "react-icons/cg";
+import type { IconType } from "react-icons";
 
-function NavigationBar() {
+import Logo from "./Logo";
+import { navSections } from "@/data/profile";
+
+const icons: Record<(typeof navSections)[number]["id"], IconType> = {
+  home: AiOutlineHome,
+  about: AiOutlineUser,
+  experience: BsBriefcase,
+  projects: AiOutlineFundProjectionScreen,
+  resume: CgFileDocument,
+  contact: AiOutlineMail,
+};
+
+export default function Navbar() {
   const [expanded, setExpanded] = useState(false);
-  const [navColour, setNavColour] = useState(false);
+  const [solid, setSolid] = useState(false);
+  const [active, setActive] = useState<string>("home");
+
+  const progressRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const onScroll = () => {
-      setNavColour(window.scrollY >= 20);
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const y = window.scrollY;
+      setSolid(y >= 20);
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      // Written straight to the DOM so scrolling does not re-render the navbar.
+      progressRef.current?.style.setProperty("transform", `scaleX(${max > 0 ? Math.min(y / max, 1) : 0})`);
     };
-
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
     window.addEventListener("scroll", onScroll, { passive: true });
-    onScroll();
-
-    return () => window.removeEventListener("scroll", onScroll);
+    window.addEventListener("resize", onScroll);
+    update();
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
   }, []);
 
-  const closeNav = () => setExpanded(false);
+  // Highlight the section that crosses the middle band of the viewport.
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) if (e.isIntersecting) setActive(e.target.id);
+      },
+      { rootMargin: "-45% 0px -50% 0px" }
+    );
+    for (const s of navSections) {
+      const el = document.getElementById(s.id);
+      if (el) observer.observe(el);
+    }
+    return () => observer.disconnect();
+  }, []);
+
+  const close = () => setExpanded(false);
 
   return (
-    <Navbar
-      expanded={expanded}
-      fixed="top"
-      expand="md"
-      className={navColour ? "sticky" : "navbar"}
+    <nav
+      className={`navbar navbar-expand-md fixed-top${solid ? " sticky" : ""}`}
+      aria-label="Main navigation"
     >
-      <Container>
-        <Navbar.Brand as={Link} to="/" className="d-flex" onClick={closeNav}>
-          <img src={logo} className="img-fluid logo" alt="brand" />
-        </Navbar.Brand>
+      <div className="container">
+        <a href="#home" className="navbar-brand d-flex" onClick={close} aria-label="Back to top">
+          <Logo />
+        </a>
 
-        <Navbar.Toggle
-          aria-controls="responsive-navbar-nav"
-          onClick={() => setExpanded((prev) => !prev)}
+        <button
+          type="button"
+          className={`navbar-toggler${expanded ? "" : " collapsed"}`}
+          aria-controls="main-nav"
+          aria-expanded={expanded}
+          aria-label="Toggle navigation"
+          onClick={() => setExpanded((v) => !v)}
         >
           <span></span>
           <span></span>
           <span></span>
-        </Navbar.Toggle>
+        </button>
 
-        <Navbar.Collapse id="responsive-navbar-nav">
-          <Nav className="ms-auto" defaultActiveKey="#home">
-            <Nav.Item>
-              <Nav.Link as={Link} to="/" onClick={closeNav}>
-                <AiOutlineHome style={{ marginBottom: "2px" }} /> Home
-              </Nav.Link>
-            </Nav.Item>
-
-            <Nav.Item>
-              <Nav.Link as={Link} to="/about" onClick={closeNav}>
-                <AiOutlineUser style={{ marginBottom: "2px" }} /> About
-              </Nav.Link>
-            </Nav.Item>
-
-            <Nav.Item>
-              <Nav.Link as={Link} to="/project" onClick={closeNav}>
-                <AiOutlineFundProjectionScreen style={{ marginBottom: "2px" }} />{" "}
-                Projects
-              </Nav.Link>
-            </Nav.Item>
-
-            <Nav.Item>
-              <Nav.Link as={Link} to="/resume" onClick={closeNav}>
-                <CgFileDocument style={{ marginBottom: "2px" }} /> Resume
-              </Nav.Link>
-            </Nav.Item>
-
-          </Nav>
-        </Navbar.Collapse>
-      </Container>
-    </Navbar>
+        <div id="main-nav" className={`navbar-collapse collapse${expanded ? " show" : ""}`}>
+          <ul className="navbar-nav ms-auto">
+            {navSections.map(({ id, label }) => {
+              const Icon = icons[id];
+              return (
+                <li className="nav-item" key={id}>
+                  <a
+                    href={`#${id}`}
+                    className={`nav-link${active === id ? " active" : ""}`}
+                    aria-current={active === id ? "true" : undefined}
+                    onClick={close}
+                  >
+                    <Icon style={{ marginBottom: "2px" }} /> {label}
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      </div>
+      <div className="scroll-progress" ref={progressRef} aria-hidden="true" />
+    </nav>
   );
 }
-
-export default NavigationBar;

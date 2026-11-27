@@ -1,98 +1,35 @@
-import { Container, Row } from "react-bootstrap";
 import { AiOutlineDownload } from "react-icons/ai";
-
-import pdfFile from "../assets/FardousNayeemResume.pdf";
-
-import { useEdgeNavigate } from "./Navigate/useEdgeNavigate";
-import { NextSectionHint } from "./NextSectionHint";
+import { profile } from "@/data/profile";
+import { reveal } from "./reveal";
 
 export default function Resume() {
-  const googleDriveLink =
-    "https://drive.google.com/file/d/1CQ9MsQB53ws1QISbmPamLkrO_VLZHCCP/preview";
-
-  const {
-    topRef,
-    bottomRef,
-    prev,
-    next,
-    showPrevHint,
-    showNextHint,
-    goPrev,
-    goNext,
-  } = useEdgeNavigate({ auto: false });
-
   return (
-    <>
-      <div ref={topRef} style={{ height: 1 }} />
+    <section className="container-fluid resume-section" id="resume" aria-labelledby="resume-title">
+      <div className="row" style={{ justifyContent: "center", position: "relative" }}>
+        <h2 id="resume-title" className="h1 text-white" data-reveal="">
+          My Resume
+        </h2>
+      </div>
 
-      {prev ? (
-        <NextSectionHint
-          visible={showPrevHint}
-          position="top"
-          text={`Prev: ${prev.label}`}
-          onClick={goPrev}
+      <div className="row" {...reveal(0, 0, { justifyContent: "center", paddingTop: "10px", paddingBottom: "10px" })}>
+        <iframe
+          src={`${profile.resumePdf}#navpanes=0&view=FitH`}
+          title={`${profile.name} resume`}
+          loading="lazy"
+          className="resume-frame"
         />
-      ) : null}
+      </div>
 
-      {next ? (
-        <NextSectionHint
-          visible={showNextHint}
-          position="bottom"
-          text={`Next: ${next.label}`}
-          onClick={goNext}
-        />
-      ) : null}
-
-      <Container fluid className="resume-section" id="resume">
-        <Row style={{ justifyContent: "center", position: "relative" }}>
-          <h1 className="text-white">My Resume</h1>
-        </Row>
-
-        <Row
-          style={{
-            justifyContent: "center",
-            paddingTop: "10px",
-            paddingBottom: "10px",
-          }}
+      <div className="row" style={{ justifyContent: "center", position: "relative" }}>
+        <a
+          className="btn btn-primary resume-download"
+          href={profile.resumePdf}
+          download={profile.resumeFileName}
         >
-          <iframe
-            src={googleDriveLink}
-            title="Fardous Nayeem Resume"
-            loading="lazy"
-            referrerPolicy="no-referrer"
-            allow="autoplay"
-            style={{
-              width: "min(100%, 900px)",
-              height: "clamp(600px, 80vh, 1150px)",
-              borderRadius: "8px",
-              border: "none",
-              background: "#100c19",
-            }}
-          />
-        </Row>
-
-        <Row style={{ justifyContent: "center", position: "relative" }}>
-          <a
-            className="btn btn-primary"
-            href={pdfFile}
-            download="Fardous_Nayeem_Resume.pdf"
-            target="_blank"
-            rel="noreferrer"
-            style={{
-              maxWidth: "250px",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              gap: "8px",
-            }}
-          >
-            <AiOutlineDownload />
-            Download CV
-          </a>
-        </Row>
-      </Container>
-
-      <div ref={bottomRef} style={{ height: 1 }} />
-    </>
+          <AiOutlineDownload />
+          Download CV
+        </a>
+      </div>
+    </section>
   );
 }

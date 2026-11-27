@@ -1,13 +1,34 @@
+# Fardous Nayeem Portfolio
 
-<p>This portfolio project was built with the following technologies: React.js and CSS3.</p></br>
+A single-page portfolio built with Next.js (App Router). It is statically exported (`output: "export"`), so the build produces plain HTML/CSS/JS in `out/` that can be hosted anywhere.
 
+## Setup
 
-## Setup Instructions (Need Git and NPM Installed)
+```bash
+npm install
+npm run dev        # http://localhost:3000
+npm run build      # static site in out/
+npm start          # serve out/ locally
+```
 
-1. Installation: `npm install`
+Set the deployed URL so canonical links, Open Graph tags and the sitemap point to it:
 
-2. In the project directory, you can run: `npm run dev`
+```bash
+cp .env.example .env.local   # then edit NEXT_PUBLIC_SITE_URL
+```
 
-Runs the app in the development mode.\
-Open [http://localhost:5173](http://localhost:5173) to view it in the browser.
+## Editing content
 
+All text, links, experience, education and projects live in `src/data/profile.ts`.
+The downloadable CV is `public/Fardous_Nayeem_Resume.pdf`.
+Project images are in `src/assets/projects/` (WebP, max 800px wide).
+
+## Chatbot
+
+The chat assistant is [Portfolio Bot](../portfolio-bot). Its answers come from `/knowledge.json`, which is generated from `src/data/profile.ts` at build time, so editing the profile updates the bot.
+
+After retraining or rebuilding Portfolio Bot, copy its files into `public/portfolio-bot/`:
+
+```bash
+npm run bot:sync
+```
